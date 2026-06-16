@@ -1163,3 +1163,157 @@ a:hover {
         transform: scale(1);
     }
 }
+
+/* ==========================================================================
+   LIGHT MODE STYLING & VARIABLES OVERRIDES
+   ========================================================================== */
+body.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.75);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-hover: rgba(15, 23, 42, 0.16);
+    
+    /* Text Colors */
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    /* Translucent Category Colors (More saturated for light contrast) */
+    --color-feature-bg: rgba(16, 185, 129, 0.08);
+    --color-feature-border: rgba(16, 185, 129, 0.2);
+    
+    --color-issue-bg: rgba(244, 63, 94, 0.08);
+    --color-issue-border: rgba(244, 63, 94, 0.2);
+    
+    --color-change-bg: rgba(245, 158, 11, 0.08);
+    --color-change-border: rgba(245, 158, 11, 0.2);
+    
+    --color-deprecation-bg: rgba(217, 70, 239, 0.08);
+    --color-deprecation-border: rgba(217, 70, 239, 0.2);
+    
+    --color-announcement-bg: rgba(6, 182, 212, 0.08);
+    --color-announcement-border: rgba(6, 182, 212, 0.2);
+
+    /* Socials */
+    --twitter-bg: rgba(29, 155, 240, 0.08);
+    
+    /* Radial Background Lighter Gradients */
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.04) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.04) 0px, transparent 50%);
+}
+
+/* Specific elements that need manual correction for light mode contrast */
+body.light-theme .logo-text h1 {
+    background: linear-gradient(to right, #0f172a, #4f46e5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .search-box input {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: var(--text-primary);
+}
+
+body.light-theme .search-box input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+}
+
+body.light-theme .timeline-dot {
+    background: #ffffff;
+}
+
+body.light-theme .timeline-container::before {
+    background: linear-gradient(to bottom, var(--accent) 0%, rgba(59, 130, 246, 0.2) 50%, rgba(0, 0, 0, 0.02) 100%);
+}
+
+body.light-theme .card-content code {
+    background: rgba(15, 23, 42, 0.05);
+    color: #0369a1; /* Dark blue code text for readability */
+    border-color: rgba(15, 23, 42, 0.03);
+}
+
+body.light-theme .card-content pre {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .card-content pre code {
+    color: var(--text-primary);
+}
+
+body.light-theme .filter-pill:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+body.light-theme .filter-pill.active {
+    background: rgba(139, 92, 246, 0.08);
+    border-color: rgba(139, 92, 246, 0.18);
+}
+
+body.light-theme .pill-count {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+body.light-theme .filter-pill.active .pill-count {
+    background: rgba(139, 92, 246, 0.12);
+    color: #7c3aed;
+}
+
+/* Modal theme corrections */
+body.light-theme .modal-card {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme .modal-header {
+    border-bottom-color: rgba(0, 0, 0, 0.06);
+}
+
+body.light-theme .modal-footer {
+    border-top-color: rgba(0, 0, 0, 0.06);
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-theme .modal-title h2 {
+    color: #0f172a;
+}
+
+body.light-theme .tweet-composer-box {
+    background: #f8fafc;
+    border-color: rgba(0, 0, 0, 0.06);
+}
+
+body.light-theme .tweet-input-area textarea {
+    color: #0f172a;
+}
+
+body.light-theme .preset-btn {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+body.light-theme .preset-btn:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #0f172a;
+}
+
+body.light-theme .preset-btn.active {
+    background: var(--twitter-bg);
+    color: var(--twitter-color);
+    border-color: rgba(29, 155, 240, 0.2);
+}
+
+/* Theme toggle button styling adjustments */
+.theme-toggle-btn i {
+    font-size: 1.25rem;
+    transition: transform 0.4s ease;
+}
+
+.theme-toggle-btn:hover i {
+    transform: rotate(45deg);
+}
+

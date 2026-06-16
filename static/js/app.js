@@ -16,9 +16,24 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initApp() {
+    // Load saved theme preference
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const body = document.body;
+    const initialIcon = document.getElementById('themeIcon');
+    if (savedTheme === 'light') {
+        body.classList.add('light-theme');
+        body.classList.remove('dark-theme');
+        if (initialIcon) initialIcon.className = 'bx bx-moon';
+    } else {
+        body.classList.add('dark-theme');
+        body.classList.remove('light-theme');
+        if (initialIcon) initialIcon.className = 'bx bx-sun';
+    }
+
     // Fetch elements
     const refreshBtn = document.getElementById('refreshBtn');
     const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
     const retryBtn = document.getElementById('retryBtn');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -36,6 +51,9 @@ function initApp() {
     refreshBtn.addEventListener('click', () => fetchUpdates(true));
     if (exportCsvBtn) {
         exportCsvBtn.addEventListener('click', exportToCSV);
+    }
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', toggleTheme);
     }
     retryBtn.addEventListener('click', () => fetchUpdates(true));
     resetFiltersBtn.addEventListener('click', resetFilters);
@@ -662,4 +680,23 @@ function exportToCSV() {
     document.body.removeChild(link);
     
     showToast(`Exported ${filteredUpdates.length} updates to CSV!`, 'success');
+}
+
+function toggleTheme() {
+    const body = document.body;
+    const icon = document.getElementById('themeIcon');
+    
+    if (body.classList.contains('light-theme')) {
+        body.classList.remove('light-theme');
+        body.classList.add('dark-theme');
+        if (icon) icon.className = 'bx bx-sun';
+        localStorage.setItem('theme', 'dark');
+        showToast('Switched to Dark Mode!', 'info');
+    } else {
+        body.classList.remove('dark-theme');
+        body.classList.add('light-theme');
+        if (icon) icon.className = 'bx bx-moon';
+        localStorage.setItem('theme', 'light');
+        showToast('Switched to Light Mode!', 'info');
+    }
 }
