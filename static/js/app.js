@@ -7,6 +7,7 @@ let activeCategory = 'all';
 let searchQuery = '';
 let activeUpdateForTweet = null;
 let activePreset = 'standard';
+let lastFetchedTimestamp = null;
 
 // ==========================================================================
 // INITIALIZATION & EVENT BINDING
@@ -105,6 +106,9 @@ function initApp() {
     
     // Initial fetch
     fetchUpdates(false);
+    
+    // Auto-update relative time label every 15 seconds
+    setInterval(updateRelativeTimeLabel, 15000);
 }
 
 // Helper to strip HTML tags from input
@@ -143,7 +147,8 @@ async function fetchUpdates(forceRefresh = false) {
             allUpdates = data.updates;
             
             // Set metadata timestamps
-            document.getElementById('feedFetchedTime').innerText = formatTimeLabel(data.fetched_at);
+            lastFetchedTimestamp = new Date();
+            updateRelativeTimeLabel();
             document.getElementById('cacheAlert').style.display = data.cached ? 'flex' : 'none';
             
             // Update dashboard state counts
@@ -699,4 +704,32 @@ function toggleTheme() {
         localStorage.setItem('theme', 'light');
         showToast('Switched to Light Mode!', 'info');
     }
+}
+
+function updateRelativeTimeLabel() {
+    const labelElem = document.getElementById('feedFetchedTime');
+    if (!labelElem || !lastFetchedTimestamp) return;
+    
+    const now = new Date();
+    const diffMs = now - lastFetchedTimestamp;
+    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    const diffHours = Math.floor(diffMinutes / 60);
+    
+    let text = '';
+    if (diffSeconds < 10) {
+        text = 'Just now';
+    } else if (diffSeconds < 60) {
+        text = `${diffSeconds} seconds ago`;
+    } else if (diffMinutes === 1) {
+        text = '1 minute ago';
+    } else if (diffMinutes < 60) {
+        text = `${diffMinutes} minutes ago`;
+    } else if (diffHours === 1) {
+        text = '1 hour ago';
+    } else {
+        text = `${diffHours} hours ago`;
+    }
+    
+    labelElem.innerText = text;
 }
