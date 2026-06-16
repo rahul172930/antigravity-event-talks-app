@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <meta name="description" content="Explore, search, and analyze Google Cloud BigQuery release notes. Track features, deprecations, and issue resolutions, and easily share updates on X/Twitter.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Boxicons for modern icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i class='bx bxl-google-cloud glow-icon'></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Notes Explorer</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-box">
+                    <i class='bx bx-search search-icon'></i>
+                    <input type="text" id="searchInput" placeholder="Search release notes...">
+                    <button class="clear-search-btn" id="clearSearchBtn" style="display: none;">
+                        <i class='bx bx-x'></i>
+                    </button>
+                </div>
+                
+                <button class="btn btn-primary refresh-btn" id="refreshBtn">
+                    <i class='bx bx-refresh icon-spin-hover' id="refreshIcon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <section class="stats-bar" id="statsBar">
+            <div class="stat-card">
+                <div class="stat-icon bg-blue-trans">
+                    <i class='bx bx-list-check text-blue'></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statTotal">0</h3>
+                    <p>Total Updates</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-green-trans">
+                    <i class='bx bx-rocket text-green'></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statFeatures">0</h3>
+                    <p>Features</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-red-trans">
+                    <i class='bx bx-bug text-red'></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statIssues">0</h3>
+                    <p>Issues</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-amber-trans">
+                    <i class='bx bx-git-compare text-amber'></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statChanges">0</h3>
+                    <p>Changes</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-layout">
+            <!-- Filter Sidebar / Bar -->
+            <div class="filters-container">
+                <div class="filter-headline">
+                    <i class='bx bx-filter-alt'></i>
+                    <h3>Filter by Type</h3>
+                </div>
+                <div class="filter-pills" id="filterPills">
+                    <button class="filter-pill active" data-category="all">
+                        <span class="pill-dot bg-all"></span>
+                        <span class="pill-label">All Updates</span>
+                        <span class="pill-count" id="countAll">0</span>
+                    </button>
+                    <button class="filter-pill" data-category="Feature">
+                        <span class="pill-dot bg-feature"></span>
+                        <span class="pill-label">Features</span>
+                        <span class="pill-count" id="countFeature">0</span>
+                    </button>
+                    <button class="filter-pill" data-category="Issue">
+                        <span class="pill-dot bg-issue"></span>
+                        <span class="pill-label">Issues</span>
+                        <span class="pill-count" id="countIssue">0</span>
+                    </button>
+                    <button class="filter-pill" data-category="Change">
+                        <span class="pill-dot bg-change"></span>
+                        <span class="pill-label">Changes</span>
+                        <span class="pill-count" id="countChange">0</span>
+                    </button>
+                    <button class="filter-pill" data-category="Deprecation">
+                        <span class="pill-dot bg-deprecation"></span>
+                        <span class="pill-label">Deprecations</span>
+                        <span class="pill-count" id="countDeprecation">0</span>
+                    </button>
+                    <button class="filter-pill" data-category="Announcement">
+                        <span class="pill-dot bg-announcement"></span>
+                        <span class="pill-label">Announcements</span>
+                        <span class="pill-count" id="countAnnouncement">0</span>
+                    </button>
+                </div>
+                
+                <div class="meta-info">
+                    <div class="info-row">
+                        <i class='bx bx-time-five'></i>
+                        <span>Feed updated: <strong id="feedFetchedTime">Never</strong></span>
+                    </div>
+                    <div class="info-row" id="cacheAlert" style="display: none;">
+                        <i class='bx bx-info-circle text-amber'></i>
+                        <span class="text-amber">Displaying cached content</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feed List Area -->
+            <div class="feed-content-area">
+                <!-- Loader -->
+                <div class="loader-container" id="feedLoader">
+                    <div class="loader-spinner"></div>
+                    <p>Fetching BigQuery release notes...</p>
+                </div>
+
+                <!-- Error Container -->
+                <div class="error-container" id="errorContainer" style="display: none;">
+                    <i class='bx bx-error-circle error-large-icon'></i>
+                    <h3>Something went wrong</h3>
+                    <p id="errorMessage">Could not load BigQuery release notes feed.</p>
+                    <button class="btn btn-secondary" id="retryBtn">
+                        <i class='bx bx-refresh'></i> Try Again
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-container" id="emptyContainer" style="display: none;">
+                    <i class='bx bx-search-alt empty-large-icon'></i>
+                    <h3>No matching release notes</h3>
+                    <p>Try adjusting your search query or filters.</p>
+                    <button class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+                </div>
+
+                <!-- Feed Timeline -->
+                <div class="timeline-container" id="timelineContainer" style="display: none;">
+                    <!-- Content populated by Javascript -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>BigQuery Release Notes Explorer &bull; Powered by Flask &amp; Atom Feed</p>
+        </footer>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div class="modal-backdrop" id="tweetModal" style="display: none;">
+        <div class="modal-card scale-up">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class='bx bxl-twitter twitter-logo-color'></i>
+                    <h2>Compose Tweet</h2>
+                </div>
+                <button class="close-btn" id="closeTweetModalBtn">
+                    <i class='bx bx-x'></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Share this BigQuery release note on X / Twitter. Customize the message below:</p>
+                
+                <div class="tweet-composer-box">
+                    <div class="tweet-avatar">
+                        <div class="avatar-placeholder">BQ</div>
+                    </div>
+                    <div class="tweet-input-area">
+                        <textarea id="tweetTextArea" maxlength="500" placeholder="What's happening?"></textarea>
+                        
+                        <!-- Format presets -->
+                        <div class="tweet-presets">
+                            <span class="preset-label">Styles:</span>
+                            <button class="preset-btn active" data-preset="standard">Standard</button>
+                            <button class="preset-btn" data-preset="excited">Excited 🚀</button>
+                            <button class="preset-btn" data-preset="short">Short</button>
+                            <button class="preset-btn" data-preset="technical">Technical 💻</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tweet preview rendering -->
+                <div class="tweet-character-bar">
+                    <span id="charCounter">0 / 280</span>
+                    <div class="progress-ring-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="charProgress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="cancelTweetBtn">Cancel</button>
+                <button class="btn btn-twitter" id="submitTweetBtn">
+                    <i class='bx bxl-twitter'></i>
+                    <span>Post to X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
