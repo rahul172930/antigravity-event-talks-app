@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initApp() {
     // Fetch elements
     const refreshBtn = document.getElementById('refreshBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
     const retryBtn = document.getElementById('retryBtn');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -33,6 +34,9 @@ function initApp() {
     
     // Bind main action events
     refreshBtn.addEventListener('click', () => fetchUpdates(true));
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', exportToCSV);
+    }
     retryBtn.addEventListener('click', () => fetchUpdates(true));
     resetFiltersBtn.addEventListener('click', resetFilters);
     
@@ -280,6 +284,10 @@ function renderTimeline() {
                     </div>
                     
                     <div class="card-footer">
+                        <button class="btn btn-secondary btn-copy-content" onclick="copyUpdateContent('${update.id}')" title="Copy release note content to clipboard">
+                            <i class='bx bx-copy-alt'></i>
+                            <span>Copy Content</span>
+                        </button>
                         <button class="btn btn-secondary btn-share" onclick="openTweetComposer('${update.id}')">
                             <i class='bx bxl-twitter'></i>
                             <span>Tweet Update</span>
@@ -580,4 +588,78 @@ function showToast(message, type = 'info') {
             toast.remove();
         }, 300);
     }, 4000);
+}
+
+function copyUpdateContent(updateId) {
+    const update = allUpdates.find(u => u.id === updateId);
+    if (!update) return;
+    
+    const date = update.date;
+    const category = update.category;
+    const plainText = extractTextFromHtml(update.content_html);
+    
+    const copyText = `BigQuery Update [${date}] - ${category}:\n\n${plainText}`;
+    
+    navigator.clipboard.writeText(copyText).then(() => {
+        showToast('Content copied to clipboard!', 'success');
+        
+        // Visual feedback
+        const card = document.getElementById(`card-${updateId}`);
+        if (card) {
+            const btn = card.querySelector('.btn-copy-content');
+            if (btn) {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<i class='bx bx-check-circle text-green'></i> <span class="text-green">Copied!</span>`;
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                }, 2000);
+            }
+        }
+    }).catch(err => {
+        console.error('Failed to copy content: ', err);
+        showToast('Could not copy content.', 'error');
+    });
+}
+
+function exportToCSV() {
+    if (filteredUpdates.length === 0) {
+        showToast('No updates to export.', 'warning');
+        return;
+    }
+    
+    const headers = ['Date', 'Category', 'Description', 'Link'];
+    const rows = filteredUpdates.map(update => {
+        const date = update.date;
+        const category = update.category;
+        const description = extractTextFromHtml(update.content_html);
+        const link = update.link || '';
+        
+        // Escape double quotes and wrap in quotes
+        const formatCell = (text) => {
+            let formatted = text.replace(/"/g, '""');
+            return `"${formatted}"`;
+        };
+        
+        return [
+            formatCell(date),
+            formatCell(category),
+            formatCell(description),
+            formatCell(link)
+        ].join(',');
+    });
+    
+    // Add UTF-8 BOM for Excel compatibility
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `bigquery_release_notes_export.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast(`Exported ${filteredUpdates.length} updates to CSV!`, 'success');
 }
